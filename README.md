@@ -1,6 +1,6 @@
-# How Far to Look and How Often to Replan?
+# Arrive and Stay: Shrinking-Horizon Planning in a Latent World Model
 
-**Planning horizon vs. replanning interval in a latent world model (DINO-WM) on Push-T**
+**Planning horizon vs. replanning interval in DINO-WM on Push-T**
 
 [Project page](https://sixtengedda.github.io/latent-world-model-planning/) · [Report (PDF)](report/team04_T12_final_report.pdf) · [Slides (PDF)](slides/team04_T12_final_slides.pdf)
 
