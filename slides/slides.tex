@@ -101,7 +101,7 @@ Compute = imagined world-model steps = samples $\times$ iterations $\times$ hori
 \begin{itemize}
 \item Final success $(5,5)$ \gHfiveKfiveFinal{} $\to$ $(5,1)$ \textbf{\gHfiveKoneFinal}; $(3,3)$ \gHthreeKthreeFinal{} $\to$ $(3,1)$ \gHthreeKoneFinal
 \item Yet the \textbf{block} is placed correctly in \gHfiveKoneBlock{} of the episodes
-\item The \textbf{agent} never arrives (median 28\,px off)
+\item The \textbf{agent} never arrives (median \gHthreeKoneAgentMed--\gSeedHfiveKoneAgentMed\,px off; tolerance 20)
 \item Why: the objective scores only the state \emph{exactly $H$ steps ahead} $\Rightarrow$ every replan moves the arrival one step further away
 \item Best $k{=}H$ horizon is the goal distance ($H{=}5$); $H{=}1$ is greedy, $H{=}8$ plans past the goal
 \end{itemize}
