@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Far to Look and How Often to Replan? | Team 4, T12</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1b1f24; line-height: 1.55;
+         max-width: 880px; margin: 0 auto; padding: 2.2rem 1.2rem 3rem; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 .3rem; color: #003e87; }
+  h2 { font-size: 1.25rem; margin: 2.2rem 0 .6rem; color: #003e87; border-bottom: 1px solid #d8dee4; padding-bottom: .25rem; }
+  .sub { font-size: 1.1rem; color: #444; margin: 0 0 1rem; }
+  .meta { color: #444; margin: .2rem 0; }
+  .links a { display: inline-block; margin: .9rem .6rem 0 0; padding: .45rem .95rem; border-radius: 6px; background: #003e87;
+             color: #fff; text-decoration: none; font-weight: 600; }
+  figure { margin: 1rem 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; }
+  figcaption, .note { font-size: .9rem; color: #555; text-align: left; }
+  table { border-collapse: collapse; margin: .8rem auto; font-size: .95rem; }
+  th, td { padding: .35rem .8rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { border-bottom: 2px solid #1b1f24; }
+  tr.sep td { border-top: 1px solid #b6bdc5; }
+  .ours td { font-weight: 600; }
+  .vids { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
+  .vids div { flex: 1 1 250px; max-width: 290px; font-size: .88rem; color: #444; text-align: center; }
+  video { width: 100%; border: 1px solid #d8dee4; }
+  ul { padding-left: 1.2rem; }
+</style>
+</head>
+<body>
+
+<h1>How Far to Look and How Often to Replan?</h1>
+<p class="sub">Planning Horizon vs. Replanning Interval in a Latent World Model on Push-T</p>
+<p class="meta"><strong>Team 4</strong> &middot; Task <strong>T12: Latent World Model</strong> (baseline: DINO-WM)</p>
+<p class="meta">Sixten Sundstroem Gedda &middot; Jorge Mor&iacute;n de P&aacute;iz</p>
+<p class="meta">CSE 59358-01 3D Machine Intelligence, Chung-Ang University, Fall 2026</p>
+<p class="links"><a href="team04_T12_final_report.pdf">Report (PDF)</a><a href="team04_T12_final_slides.pdf">Slides (PDF)</a></p>
+
+<h2>Abstract</h2>
+<p>DINO-WM plans by imagining future DINOv2 feature maps and optimising actions with model-predictive control. Two planner
+settings decide how much it relies on imagination: the horizon <em>H</em> (how far it looks ahead) and the replanning interval
+<em>k</em> (how many actions it executes before it looks again). The released code ties them together (<em>H</em> = <em>k</em> = 5).
+We decouple them on the pre-trained Push-T model, without retraining. Replanning more often with a <em>fixed</em> horizon is
+harmful (success at the final step drops from 0.85 to 0.10 for <em>k</em> = 1 on 20 episodes): the
+objective scores only the state exactly <em>H</em> steps ahead, so every replan moves the planned arrival one step further away.
+A <em>shrinking</em> horizon that always ends the rollout at the goal makes replanning every step work. On 100 matched episodes
+and with the baseline's compute it stays at the goal for 0.82 of the steps after the goal step, against 0.35 for
+the baseline, while it reaches the goal only slightly and not significantly more often (0.83 vs. 0.77).
+The model's open-loop prediction error grows with rollout length but stays below the task tolerance, so the planner's objective,
+not model error, explains the large differences.</p>
+
+<h2>Key figure</h2>
+<figure>
+<img src="success_over_steps.png" alt="Fraction of episodes at the goal after each executed step" style="width:560px">
+<figcaption>Fraction of episodes at the goal after each executed world-model step (100 matched episodes; the goal is 5 steps away;
+bands: Wilson 95%). Solid lines use the same compute (10k imagined steps per episode), dashed lines twice as much.
+The baseline (black) is at the goal at the end of a chunk and leaves it during the next blind chunk. With a fixed horizon and
+replanning every step (green) the agent rarely arrives. The shrinking horizon (red) arrives at step 5 and stays.</figcaption>
+</figure>
+
+<h2>Main result</h2>
+<table>
+<thead><tr><th>Planner (100 episodes each)</th><th>Imagined steps</th><th>Reaches goal</th><th>At goal, last step</th><th>At goal, steps 5&ndash;10</th><th>Planning s/episode</th></tr></thead>
+<tbody>
+<tr><td>Baseline <em>H</em> = <em>k</em> = 5</td><td>10k</td><td>0.77</td><td>0.74</td><td>0.35</td><td>13</td></tr>
+<tr class="ours"><td>Shrinking horizon, <em>k</em> = 1</td><td>10k</td><td>0.83</td><td>0.82</td><td>0.82</td><td>10</td></tr>
+<tr class="sep"><td>Baseline, 2&times; compute</td><td>20k</td><td>0.83</td><td>0.80</td><td>0.41</td><td>27</td></tr>
+<tr class="ours"><td>Shrinking horizon, 2&times; compute</td><td>20k</td><td>0.88</td><td>0.85</td><td>0.85</td><td>20</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Staying at the goal</strong> is the robust effect: paired <em>p</em> &lt; 0.001 at both budgets, and better in all 21
+validation trajectories. The shrinking horizon holds the goal at every step 5&ndash;10 in 82 of 100 episodes
+(baseline: 3).</li>
+<li><strong>Reaching the goal</strong> more often is <em>not</em> established: the differences at equal compute are not statistically
+significant, and more CEM iterations help both planners alike.</li>
+<li><strong>Ablation:</strong> with the shrinking removed (fixed <em>H</em> = 5, <em>k</em> = 1, same compute) final success is
+0.00 on 20 episodes: the block is placed, but the agent does not arrive.</li>
+</ul>
+
+<h2>One episode, three planners</h2>
+<div class="vids">
+<div><video src="ep12_baseline.mp4" controls loop muted playsinline></video>Baseline: reaches the goal, then rotates the T away</div>
+<div><video src="ep12_fixed_H5_k1.mp4" controls loop muted playsinline></video>Fixed <em>H</em> = 5, <em>k</em> = 1: block placed, agent stays away</div>
+<div><video src="ep12_shrink_k1.mp4" controls loop muted playsinline></video>Shrinking horizon: reaches and holds the goal</div>
+</div>
+<p class="note">Left half of each video: the executed rollout; right half: the goal image.</p>
+
+<h2>Scope and limits</h2>
+<ul>
+<li>A reduced experiment on a single GPU, not a reproduction of the DINO-WM paper: reduced CEM budget, 2D Push-T, one pre-trained checkpoint.</li>
+<li>The shrinking horizon needs the distance to the goal, which is known in this benchmark but not in general, and it rarely
+recovers once the goal is missed (2 of 15 episodes).</li>
+<li>Shrinking-horizon MPC is a standard idea in control; our contribution is the diagnosis and the controlled evaluation in a latent
+visual world model.</li>
+<li>An AI coding assistant was used for the code, the analysis and the drafts; see the report.</li>
+</ul>
+
+</body>
+</html>

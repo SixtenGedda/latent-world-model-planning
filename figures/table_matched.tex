@@ -1,0 +1,15 @@
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrcccr}
+\toprule
+planner & steps & any & final & at goal & s/ep \\
+\midrule
+baseline, 10 it & 10 & 0.77 & 0.74 & 0.35 & 13 \\
+shrink $k{=}1$, 5 it & 10 & 0.83 {\scriptsize(.11)} & 0.82 {\scriptsize(.057)} & 0.82 {\scriptsize(<.001)} & 10 \\
+\midrule
+baseline, 20 it & 20 & 0.83 & 0.80 & 0.41 & 27 \\
+shrink $k{=}1$, 10 it & 20 & 0.88 {\scriptsize(.23)} & 0.85 {\scriptsize(.33)} & 0.85 {\scriptsize(<.001)} & 20 \\
+\midrule
+shrink $k{=}1$, 2 it & 4 & 0.76 {\scriptsize(1.00)} & 0.73 {\scriptsize(1.00)} & 0.72 {\scriptsize(<.001)} & 4 \\
+shrink $k{=}2$, 10 it & 14 & 0.82 {\scriptsize(.18)} & 0.80 {\scriptsize(.15)} & 0.80 {\scriptsize(<.001)} & 13 \\
+\bottomrule
+\end{tabular}

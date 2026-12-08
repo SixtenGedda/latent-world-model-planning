@@ -1,0 +1,24 @@
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrlrr}
+\toprule
+config & steps & any & final [95\% CI] & block & s/ep \\
+\midrule
+H{=}1, k{=}1 & 10 & 0.55 & 0.50 {\scriptsize[0.30,0.70]} & 0.55 & 11 \\
+H{=}2, k{=}1 & 20 & 0.75 & 0.60 {\scriptsize[0.39,0.78]} & 0.80 & 31 \\
+H{=}2, k{=}2 & 10 & 0.75 & 0.70 {\scriptsize[0.48,0.85]} & 0.75 & 17 \\
+H{=}3, k{=}1 & 30 & 0.60 & 0.10 {\scriptsize[0.03,0.30]} & 0.90 & 66 \\
+H{=}3, k{=}3 & 12 & 0.90 & 0.30 {\scriptsize[0.15,0.52]} & 0.90 & 42 \\
+H{=}5, k{=}1 & 50 & 0.30 & 0.10 {\scriptsize[0.03,0.30]} & 0.90 & 132 \\
+H{=}5, k{=}2 & 25 & 0.40 & 0.05 {\scriptsize[0.01,0.24]} & 1.00 & 34$^\dagger$ \\
+H{=}5, k{=}5 & 10 & 0.85 & 0.85 {\scriptsize[0.64,0.95]} & 0.90 & 27 \\
+H{=}8, k{=}4 & 24 & 0.35 & 0.20 {\scriptsize[0.08,0.42]} & 0.95 & 36$^\dagger$ \\
+H{=}8, k{=}8 & 16 & 0.75 & 0.15 {\scriptsize[0.05,0.36]} & 0.85 & 48 \\
+\midrule
+shrink, k{=}1 & 20 & 0.95 & 0.95 {\scriptsize[0.76,0.99]} & 0.95 & 42 \\
+shrink, k{=}2 & 14 & 0.95 & 0.85 {\scriptsize[0.64,0.95]} & 0.95 & 26 \\
+shrink, k{=}5 & 10 & 0.85 & 0.85 {\scriptsize[0.64,0.95]} & 0.85 & 9$^\dagger$ \\
+\midrule
+H{=}3, k{=}1, 4 it & 12 & 0.70 & 0.30 {\scriptsize[0.15,0.52]} & 1.00 & 13$^\dagger$ \\
+H{=}5, k{=}1, 2 it & 10 & 0.35 & 0.00 {\scriptsize[0.00,0.16]} & 1.00 & 14$^\dagger$ \\
+\bottomrule
+\end{tabular}
