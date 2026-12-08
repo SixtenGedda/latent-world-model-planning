@@ -344,31 +344,39 @@ def matched_analysis(res_dir, out_dir):
 
 def fig_success_curve(res_dir, M, common, out_dir):
     """Fraction of episodes at the goal after every executed step, pooled over the matched seeds (Wilson 95% band)."""
-    fig, ax = plt.subplots(figsize=(4.8, 3.4))
+    fig, ax = plt.subplots(figsize=(4.8, 3.9))
     x = np.arange(1, 11)
-    style = {"base": dict(color="k", lw=2.2), "base_20it": dict(color="k", lw=1.2, ls="--"),
-             "shrink_k1_5it": dict(color="tab:red", lw=2.2), "shrink_k1": dict(color="tab:red", lw=1.2, ls="--")}
-    for key, lab, _, _, _ in PLANNERS:
-        if key not in style or not M[key] or not all(sd in M[key] for sd in common):
+    # same line style = same compute: solid 10k imagined steps per episode, dashed 20k
+    curves = [("base", "baseline", dict(color="k", lw=2.2)),
+              ("shrink_k1_5it", "shrinking horizon, same compute", dict(color="tab:red", lw=2.2)),
+              ("base_20it", "baseline, 2x compute", dict(color="k", lw=1.2, ls="--")),
+              ("shrink_k1", "shrinking horizon, 2x compute", dict(color="tab:red", lw=1.2, ls="--"))]
+    for key, lab, st in curves:
+        if not M[key] or not all(sd in M[key] for sd in common):
             continue
         S = stack(M[key], common)
         m, n = S.mean(1), S.shape[1]
-        ax.plot(x, m, marker=".", label=f"{lab} (n={n})", **style[key])
+        ax.plot(x, m, marker=".", label=lab, **st)
         if key in ("base", "shrink_k1_5it"):
             lo, hi = zip(*[wilson(v, n) for v in m])
-            ax.fill_between(x, lo, hi, color=style[key]["color"], alpha=0.12, lw=0)
-    # shrink removed: fixed H=5, k=1 (mean curves; seed 99 and, if available, seed 100)
+            ax.fill_between(x, lo, hi, color=st["color"], alpha=0.12, lw=0)
+    # shrink removed: fixed H=5, k=1 with 10 CEM iterations per replan = 5x the baseline's imagined steps
+    # (mean curves; seed 99 and, if available, seed 100)
     cur = [json.load(open(f)) for f in [os.path.join(res_dir, "plan_H5_k1.json"), os.path.join(res_dir, "seed100_plan_H5_k1.json")]
            if os.path.exists(f)]
     if cur:
         n = sum(len(r["per_episode_success_any"]) for r in cur)
         m = sum(np.array(r["success_curve"]) * len(r["per_episode_success_any"]) for r in cur) / n
-        ax.plot(x, m, marker=".", color="tab:green", lw=1.3, label=f"fixed H=5, k=1 (n={n})")
+        ax.plot(x, m, marker=".", color="tab:green", lw=1.3, label=f"fixed horizon, replan every step ({n} episodes)")
     ax.axvline(5, ls=":", c="gray", lw=1)
     ax.set_xlabel("executed world-model steps (goal sampled 5 steps ahead)")
     ax.set_ylabel("fraction of episodes at goal")
     ax.set_ylim(-0.02, 1.02)
-    ax.legend(fontsize=6.5, loc="upper left")
+    # legend below the axes, read row by row: baseline | shrinking horizon at the same compute
+    h, l = ax.get_legend_handles_labels()
+    order = [i for i in (0, 2, 4, 1, 3) if i < len(h)]
+    ax.legend([h[i] for i in order], [l[i] for i in order], fontsize=7, ncol=2, frameon=False,
+              loc="upper center", bbox_to_anchor=(0.5, -0.17), columnspacing=1.5, handlelength=2.4)
     ax.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(os.path.join(out_dir, "success_over_steps.pdf"))
