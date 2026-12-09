@@ -45,7 +45,7 @@ in control; the contribution here is the diagnosis and the controlled evaluation
 | Baseline repository | https://github.com/gaoyuezhou/dino_wm at commit `0a9492fa12044b852ae9e001cc74604b79c8bb0c` |
 | Checkpoint | official Push-T checkpoint `outputs/pusht/checkpoints/model_latest.pth` from the DINO-WM OSF project (downloaded by `exp/setup_colab.sh`) |
 | Data | `pusht_noise` from the same OSF project (downloaded by `exp/setup_colab.sh`); evaluation uses the 21 validation trajectories, the probe uses 20k frames of the training split |
-| Episodes | 20 start/goal pairs per seed (goal 5 world-model steps ahead), seeds 99–103, cached in `results/targets_seed*_n20_gH5.pkl` |
+| Episodes | 20 start/goal pairs per seed (goal 5 world-model steps ahead), seeds 99–103. `run_planning.py` samples them deterministically from the seed and caches them as `results/targets_seed*_n20_gH5.pkl`; `results/target_ids.json` lists the validation trajectory and offset of every episode. The caches contain dataset frames and are therefore not part of the code zip. |
 
 ## Environment
 
@@ -79,7 +79,7 @@ The analysis runs locally with Python 3 + `numpy`, `scipy`, `matplotlib`; `make_
 | `tools/` | Helpers for the Colab CLI: `runner.py`/`runner_extra.py` run a queue *blocking inside the kernel* (keeps the VM alive), `watch.sh` keeps a client attached, downloads results and stops the VM at the end, `sync.sh`, `fetch.sh`, `envinfo.py`. |
 | `report/`, `slides/` | Report and slides (PDF and LaTeX source; the report needs the CVPR author kit). |
 | `docs/` | The project page. |
-| `results/` | Raw JSON results of all runs, cached targets, `target_ids.json`, `environment.txt`, a few example videos. |
+| `results/` | Raw JSON results of all runs, `target_ids.json`, `environment.txt`, a few example videos. |
 | `figures/` | Generated figures, tables and `numbers.tex`. |
 
 ## Reproduce
